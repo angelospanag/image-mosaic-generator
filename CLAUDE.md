@@ -4,33 +4,29 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
-All tasks run via `mise run <task>`. The toolchain (Python 3.15, uv) is pinned in `mise.toml`.
+All tasks run via `mise run <task>`. The toolchain (Go 1.27.5, golangci-lint 2.16.0) is pinned in `mise.toml`. govulncheck is a Go tool dependency in `go.mod`, run with `go tool govulncheck`.
 
 | Task | Command |
 |---|---|
-| Install dependencies | `mise run install` |
+| Build `bin/mosaic` | `mise run build` |
 | Format | `mise run fmt` |
 | Lint | `mise run lint` |
-| Type check | `mise run typecheck` |
+| Run tests (race detector) | `mise run test` |
 | Vulnerability audit | `mise run vuln` |
-| Run tests | `mise run test` |
+| All of the above but build | `mise run check` |
 | Upgrade dependencies | `mise run deps` |
 
 ## Architecture
 
-This is a CLI application — there is no web server. Entry point is `main.py`, which accepts a target image and one or more folders of tile images and generates a photomosaic.
+This is a CLI application — there is no web server. It takes a target image and one or more folders of tile images and generates a photomosaic.
 
-Key functions in `main.py`:
+- `cmd/mosaic` — CLI entry point. `run()` parses flags (stdlib `flag`), loads, builds and saves; `main()` only wires signals, logging and the exit code, so `run()` is testable.
+- `internal/mosaic` — the algorithm.
+  - `LoadTiles` decodes, resizes and averages tile images in parallel (one goroutine per CPU, bounded by a semaphore); bad files are logged and skipped.
+  - `Build` downsamples the target to one pixel per grid cell, then fills grid rows in parallel; each row writes a disjoint band of the output, so no locking.
+  - `nearest` is a brute-force nearest-colour search, fast enough for thousands of tiles.
+- `internal/imageio` — decode (JPEG, PNG, GIF, BMP, TIFF, WebP) and encode by extension (JPEG, PNG, BMP, TIFF); unsupported output formats fall back to PNG.
 
-- `get_dominant_color(image)` — resizes an image to 1×1 and returns the resulting pixel (dominant color)
-- `process_tile_images(tile_folders, tile_size)` — loads all tile images, resizes them, and extracts dominant colors
-- `create_mosaic(target_image_path, tile_folders, tile_size)` — builds the mosaic using a KDTree for nearest-color matching
-- `generate_mosaic(...)` — Typer CLI entry point
+The only dependency is `golang.org/x/image` (resampling, BMP/TIFF/WebP).
 
-Run with:
-
-```bash
-uv run python main.py --target-image path/to/image.jpg --tile-folders path/to/tiles
-```
-
-Tests live in `tests/`. They test `get_dominant_color` with synthetic `PIL.Image.new` images — no external files needed.
+Tests build synthetic images in memory or in `t.TempDir()` — no fixture files.

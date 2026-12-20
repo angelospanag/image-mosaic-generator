@@ -1,31 +1,44 @@
 [tools]
-python = "3.15.2"
-uv = "0.13.7"
+go = "1.27.5"
+golangci-lint = "2.16.0"
 
-[tasks.fmt]
-description = "✨ Format code with ruff"
-run = "uv run ruff format"
-
-[tasks.lint]
-description = "🔍 Lint code with ruff"
-run = "uv run ruff check"
-
-[tasks.typecheck]
-description = "🧐 Type check with ty"
-run = "uv run ty check main.py"
-
-[tasks.vuln]
-description = "🛡️ Audit dependencies for known vulnerabilities"
-run = "uv audit"
-
-[tasks.install]
-description = "📦 Install dependencies into .venv from lockfile"
-run = "uv sync"
+[tasks.build]
+description = "🔨 Build the mosaic binary into bin/"
+run = "go build -o bin/mosaic ./cmd/mosaic"
 
 [tasks.test]
-description = "🧪 Run tests"
-run = "uv run pytest"
+description = "🧪 Run Go tests with race detector"
+run = "go test ./... -race -count=1"
+
+[tasks."test:cover"]
+description = "📊 Run Go tests and open an HTML coverage report"
+run = "go test ./... -race -count=1 -coverprofile=coverage.out && go tool cover -html=coverage.out"
+
+[tasks.lint]
+description = "🔍 Run golangci-lint"
+run = "golangci-lint run ./..."
+
+[tasks.fmt]
+description = "✨ Format Go code with golangci-lint formatters"
+run = "golangci-lint fmt ./..."
+
+[tasks.vuln]
+description = "🛡️ Check for known vulnerabilities in dependencies"
+run = "go tool govulncheck ./..."
 
 [tasks.deps]
-description = "📥 Update and sync dependencies"
-run = "uv sync -U"
+description = "📥 Update dependencies"
+run = "go get -u ./... && go mod tidy"
+
+[tasks.check]
+description = "✅ Format, lint, test and audit — run before pushing"
+run = [
+  "mise run fmt",
+  "mise run lint",
+  "mise run test",
+  "mise run vuln",
+]
+
+[tasks.clean]
+description = "🧹 Remove build, test and coverage artifacts"
+run = "rm -rf bin coverage.out"

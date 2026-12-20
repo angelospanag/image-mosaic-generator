@@ -7,24 +7,38 @@ on:
     branches: [main]
 
 jobs:
-  checks:
+  lint:
+    name: Lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: jdx/mise-action@v2
+      - uses: jdx/mise-action@v5
+        with:
+          version: 2026.9.16
 
-      - name: Install dependencies
-        run: mise run install
+      - run: mise run lint
 
-      - name: Lint
-        run: mise run lint
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
 
-      - name: Type check
-        run: mise run typecheck
+      - uses: jdx/mise-action@v5
+        with:
+          version: 2026.9.16
 
-      - name: Vulnerability audit
-        run: mise run vuln
+      - run: mise run test
 
-      - name: Run tests
-        run: mise run test
+  vuln:
+    name: Vulnerability audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: jdx/mise-action@v5
+        with:
+          version: 2026.9.16
+
+      - run: mise run vuln
