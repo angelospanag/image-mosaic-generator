@@ -1,6 +1,6 @@
 module github.com/angelospanag/image-mosaic-generator
 
-go 1.27.0
+go 1.27.5
 
 require golang.org/x/image v0.49.0
 
