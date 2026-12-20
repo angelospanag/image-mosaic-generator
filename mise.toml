@@ -24,16 +24,11 @@ run = "go tool govulncheck ./..."
 
 [tasks.deps]
 description = "📥 Update dependencies"
-run = "go get -u ./... && go mod tidy"
+run = "go get -u ./... && go get -u tool && go mod tidy"
 
 [tasks.check]
 description = "✅ Format, lint, test and audit — run before pushing"
-run = [
-  "mise run fmt",
-  "mise run lint",
-  "mise run test",
-  "mise run vuln",
-]
+run = ["mise run fmt", "mise run lint", "mise run test", "mise run vuln"]
 
 [tasks.clean]
 description = "🧹 Remove build artifacts"
