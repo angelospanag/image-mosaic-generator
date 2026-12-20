@@ -93,3 +93,44 @@ func TestNearestTieGoesToFirst(t *testing.T) {
 		t.Errorf("nearest() = %d, want 0", got)
 	}
 }
+
+func TestDropAlpha(t *testing.T) {
+	gold := color.NRGBA{R: 200, G: 160, B: 60, A: 40}
+
+	nrgba := image.NewNRGBA(image.Rect(0, 0, 3, 2))
+	draw.Draw(nrgba, nrgba.Bounds(), &image.Uniform{C: gold}, image.Point{}, draw.Src)
+
+	// Premultiplied, so the generic (non-NRGBA) path is exercised too.
+	rgba := image.NewRGBA(image.Rect(0, 0, 3, 2))
+	draw.Draw(rgba, rgba.Bounds(), &image.Uniform{C: gold}, image.Point{}, draw.Src)
+
+	for name, img := range map[string]image.Image{"NRGBA": nrgba, "RGBA": rgba} {
+		t.Run(name, func(t *testing.T) {
+			got := dropAlpha(img)
+			if got.Bounds() != img.Bounds() {
+				t.Fatalf("bounds = %v, want %v", got.Bounds(), img.Bounds())
+			}
+			c, _ := color.RGBAModel.Convert(got.At(1, 1)).(color.RGBA)
+			// The RGBA source lost precision when premultiplied; allow a
+			// rounding error of a few levels.
+			if c.A != 0xff || absDiff(c.R, 200) > 4 || absDiff(c.G, 160) > 4 ||
+				absDiff(c.B, 60) > 4 {
+				t.Errorf("pixel = %v, want about {200 160 60 255}", c)
+			}
+		})
+	}
+}
+
+func TestDropAlphaOpaqueUnchanged(t *testing.T) {
+	img := solid(4, 4, red)
+	if got := dropAlpha(img); got != image.Image(img) {
+		t.Error("dropAlpha() copied an already opaque image")
+	}
+}
+
+func absDiff(a, b uint8) uint8 {
+	if a > b {
+		return a - b
+	}
+	return b - a
+}

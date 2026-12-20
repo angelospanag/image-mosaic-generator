@@ -88,6 +88,6 @@ func loadTile(path string, size int) (Tile, error) {
 		return Tile{}, err
 	}
 	img := image.NewRGBA(image.Rect(0, 0, size, size))
-	draw.CatmullRom.Scale(img, img.Bounds(), src, src.Bounds(), draw.Src, nil)
+	draw.CatmullRom.Scale(img, img.Bounds(), dropAlpha(src), src.Bounds(), draw.Src, nil)
 	return Tile{Image: img, Color: averageColor(img)}, nil
 }

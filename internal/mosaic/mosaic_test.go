@@ -96,3 +96,22 @@ func TestBuildErrors(t *testing.T) {
 		})
 	}
 }
+
+func TestBuildIgnoresTransparency(t *testing.T) {
+	// A faint, mostly transparent gold target should match the gold tile,
+	// not fade to black.
+	target := image.NewNRGBA(image.Rect(0, 0, 20, 20))
+	draw.Draw(target, target.Bounds(),
+		&image.Uniform{C: color.NRGBA{R: 200, G: 160, B: 60, A: 30}}, image.Point{}, draw.Src)
+
+	gold := color.RGBA{R: 200, G: 160, B: 60, A: 255}
+	tiles := []Tile{tileOf(10, black), tileOf(10, gold)}
+
+	out, err := Build(t.Context(), target, tiles, Options{TileSize: 10, Scale: 1})
+	if err != nil {
+		t.Fatalf("Build() error = %v", err)
+	}
+	if got := out.RGBAAt(5, 5); got != gold {
+		t.Errorf("pixel = %v, want gold %v", got, gold)
+	}
+}

@@ -58,7 +58,7 @@ func Build(
 	// Downsample the target to one pixel per grid cell: that pixel is the
 	// colour the cell's tile has to match.
 	cells := image.NewRGBA(image.Rect(0, 0, cols, rows))
-	draw.CatmullRom.Scale(cells, cells.Bounds(), target, target.Bounds(), draw.Src, nil)
+	draw.CatmullRom.Scale(cells, cells.Bounds(), dropAlpha(target), target.Bounds(), draw.Src, nil)
 
 	palette := make([]color.RGBA, len(tiles))
 	for i, t := range tiles {

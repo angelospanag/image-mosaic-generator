@@ -31,6 +31,38 @@ func averageColor(img *image.RGBA) color.RGBA {
 	}
 }
 
+// dropAlpha returns img with every pixel made fully opaque, keeping each
+// pixel's own (unpremultiplied) colour. Without this, partly transparent areas
+// would fade towards black, since Go's RGBA colours are premultiplied by alpha.
+// It matches Pillow's convert("RGB"). Images with no transparency come back
+// unchanged.
+func dropAlpha(img image.Image) image.Image {
+	if o, ok := img.(interface{ Opaque() bool }); ok && o.Opaque() {
+		return img
+	}
+
+	b := img.Bounds()
+	out := image.NewRGBA(b)
+	if src, ok := img.(*image.NRGBA); ok {
+		for y := b.Min.Y; y < b.Max.Y; y++ {
+			row := out.Pix[out.PixOffset(b.Min.X, y):out.PixOffset(b.Max.X, y)]
+			copy(row, src.Pix[src.PixOffset(b.Min.X, y):src.PixOffset(b.Max.X, y)])
+			for i := 3; i < len(row); i += 4 {
+				row[i] = 0xff
+			}
+		}
+		return out
+	}
+
+	for y := b.Min.Y; y < b.Max.Y; y++ {
+		for x := b.Min.X; x < b.Max.X; x++ {
+			c, _ := color.NRGBAModel.Convert(img.At(x, y)).(color.NRGBA)
+			out.SetRGBA(x, y, color.RGBA{R: c.R, G: c.G, B: c.B, A: 0xff})
+		}
+	}
+	return out
+}
+
 // nearest returns the index of the palette colour closest to c, by squared
 // Euclidean distance in RGB. Ties go to the lowest index. palette must not be
 // empty.
