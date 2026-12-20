@@ -10,10 +10,6 @@ run = "go build -o bin/mosaic ./cmd/mosaic"
 description = "🧪 Run Go tests with race detector"
 run = "go test ./... -race -count=1"
 
-[tasks."test:cover"]
-description = "📊 Run Go tests and open an HTML coverage report"
-run = "go test ./... -race -count=1 -coverprofile=coverage.out && go tool cover -html=coverage.out"
-
 [tasks.lint]
 description = "🔍 Run golangci-lint"
 run = "golangci-lint run ./..."
@@ -40,5 +36,5 @@ run = [
 ]
 
 [tasks.clean]
-description = "🧹 Remove build, test and coverage artifacts"
-run = "rm -rf bin coverage.out"
+description = "🧹 Remove build artifacts"
+run = "rm -rf bin"

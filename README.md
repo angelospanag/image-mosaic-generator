@@ -85,10 +85,9 @@ readable images are skipped with a warning.
 |----------------------|-------------------------------------------------------|
 | `mise run build`     | Build the `mosaic` binary into `bin/`                 |
 | `mise run test`      | Run tests with the race detector                      |
-| `mise run test:cover`| Run tests and open an HTML coverage report            |
 | `mise run fmt`       | Format code via `golangci-lint fmt`                   |
 | `mise run lint`      | Lint code via `golangci-lint run`                     |
 | `mise run vuln`      | Scan dependencies for known vulnerabilities           |
 | `mise run deps`      | Update dependencies                                   |
 | `mise run check`     | Format, lint, test and audit; run before pushing      |
-| `mise run clean`     | Remove build, test and coverage artifacts             |
+| `mise run clean`     | Remove build artifacts                                |
